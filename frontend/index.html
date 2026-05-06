@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResumeIQ — AI-Powered Resume & Job Match Analyzer</title>
+  <meta name="description" content="Upload your resume and paste a job description to get an instant AI-powered match score, skill gap analysis, and personalized career feedback." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ░░░ NAVBAR ░░░ -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <div class="nav-logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">ResumeIQ</span>
+      </div>
+      <div class="nav-badge">Powered by Gemini AI</div>
+    </div>
+  </nav>
+
+  <!-- ░░░ HERO ░░░ -->
+  <section class="hero" id="hero-section">
+    <div class="hero-bg">
+      <div class="hero-orb orb-1"></div>
+      <div class="hero-orb orb-2"></div>
+      <div class="hero-orb orb-3"></div>
+      <div class="grid-overlay"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-pill">
+        <span class="pill-dot"></span>
+        AI · LangGraph · Gemini 1.5
+      </div>
+      <h1 class="hero-title">
+        Know Exactly How You
+        <span class="gradient-text">Match Any Job</span>
+      </h1>
+      <p class="hero-subtitle">
+        Upload your resume, paste the job description, and get an instant AI-powered ATS score,
+        skill gap analysis, and a personalized career roadmap — in seconds.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <span class="stat-number">4</span>
+          <span class="stat-label">AI Agents</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-card">
+          <span class="stat-number">100%</span>
+          <span class="stat-label">Match Score</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-card">
+          <span class="stat-number">∞</span>
+          <span class="stat-label">Insights</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░░ MAIN APP ░░░ -->
+  <main class="app-container" id="app-container">
+
+    <!-- ── INPUT PANEL ── -->
+    <section class="input-panel glass-card" id="input-section">
+      <div class="panel-header">
+        <div class="step-badge">Step 1</div>
+        <h2 class="panel-title">Upload Your Resume & Job Details</h2>
+        <p class="panel-subtitle">Supported formats: PDF, DOCX, TXT · Max 10MB</p>
+      </div>
+
+      <form id="analyzeForm" class="analyze-form" novalidate>
+
+        <!-- File Upload -->
+        <div class="form-group" id="resume-upload-group">
+          <label class="form-label" for="resumeFile">Resume File</label>
+          <div class="file-drop-zone" id="dropZone">
+            <input type="file" id="resumeFile" name="resume" accept=".pdf,.docx,.doc,.txt" hidden />
+            <div class="drop-zone-content" id="dropZoneContent">
+              <div class="drop-icon">📄</div>
+              <p class="drop-title">Drag & drop your resume here</p>
+              <p class="drop-subtitle">or <span class="drop-link" id="browseBtn">browse files</span></p>
+              <p class="drop-hint">PDF · DOCX · TXT</p>
+            </div>
+            <div class="file-selected-state" id="fileSelectedState" style="display:none">
+              <span class="file-icon">✅</span>
+              <div class="file-info">
+                <span class="file-name" id="selectedFileName">resume.pdf</span>
+                <span class="file-size" id="selectedFileSize">0 KB</span>
+              </div>
+              <button type="button" class="file-remove-btn" id="removeFileBtn" title="Remove file">✕</button>
+            </div>
+          </div>
+          <span class="field-error" id="resumeError"></span>
+        </div>
+
+        <!-- Job Description -->
+        <div class="form-group" id="jd-group">
+          <label class="form-label" for="jobDescription">
+            Job Description
+            <span class="char-count" id="charCount">0 chars</span>
+          </label>
+          <textarea
+            id="jobDescription"
+            name="job_description"
+            class="jd-textarea"
+            placeholder="Paste the full job description here — include responsibilities, required skills, qualifications, and any other relevant information for best results..."
+            rows="10"
+          ></textarea>
+          <span class="field-error" id="jdError"></span>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="analyze-btn" id="analyzeBtn">
+          <span class="btn-text">Analyze My Resume</span>
+          <span class="btn-icon">→</span>
+        </button>
+
+      </form>
+    </section>
+
+    <!-- ── LOADING STATE ── -->
+    <section class="loading-panel glass-card" id="loadingPanel" style="display:none">
+      <div class="loading-inner">
+        <div class="ai-spinner">
+          <div class="spinner-ring ring-1"></div>
+          <div class="spinner-ring ring-2"></div>
+          <div class="spinner-ring ring-3"></div>
+          <div class="spinner-core">⚡</div>
+        </div>
+        <h3 class="loading-title">Analyzing Your Resume</h3>
+        <p class="loading-subtitle">Our AI agents are working…</p>
+        <div class="pipeline-steps" id="pipelineSteps">
+          <div class="pipeline-step" id="step-extract" data-step="0">
+            <span class="step-icon">📋</span>
+            <span class="step-text">Extracting resume data</span>
+            <span class="step-status"></span>
+          </div>
+          <div class="pipeline-step" id="step-job" data-step="1">
+            <span class="step-icon">🔍</span>
+            <span class="step-text">Parsing job requirements</span>
+            <span class="step-status"></span>
+          </div>
+          <div class="pipeline-step" id="step-match" data-step="2">
+            <span class="step-icon">⚖️</span>
+            <span class="step-text">Calculating match score</span>
+            <span class="step-status"></span>
+          </div>
+          <div class="pipeline-step" id="step-feedback" data-step="3">
+            <span class="step-icon">💡</span>
+            <span class="step-text">Generating feedback</span>
+            <span class="step-status"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── RESULTS PANEL ── -->
+    <section class="results-panel" id="resultsPanel" style="display:none">
+
+      <!-- Score Hero -->
+      <div class="score-hero glass-card" id="scoreHero">
+        <div class="score-left">
+          <h2 class="score-heading">Match Analysis Complete</h2>
+          <p class="score-role" id="scoreRole">Software Engineer at Acme Corp</p>
+          <div class="score-badges" id="scoreBadges">
+            <span class="badge badge-exp" id="expBadge">Experience: —</span>
+            <span class="badge badge-edu" id="eduBadge">Education: —</span>
+          </div>
+        </div>
+        <div class="score-right">
+          <div class="score-ring-container">
+            <svg class="score-ring" viewBox="0 0 160 160" id="scoreRingSVG">
+              <circle class="ring-track" cx="80" cy="80" r="68" />
+              <circle class="ring-fill" cx="80" cy="80" r="68" id="ringFill" />
+            </svg>
+            <div class="score-value-wrap">
+              <span class="score-number" id="scoreNumber">0</span>
+              <span class="score-pct">%</span>
+              <span class="score-label" id="scoreLabel">Match</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs Navigation -->
+      <div class="tabs-nav glass-card" id="tabsNav">
+        <button class="tab-btn active" data-tab="skills" id="tab-skills">🎯 Skills</button>
+        <button class="tab-btn" data-tab="profile" id="tab-profile">👤 Profile</button>
+        <button class="tab-btn" data-tab="ats" id="tab-ats">🤖 ATS Keywords</button>
+        <button class="tab-btn" data-tab="feedback" id="tab-feedback">💡 AI Feedback</button>
+      </div>
+
+      <!-- Tab: Skills -->
+      <div class="tab-content active glass-card" id="tab-content-skills">
+        <div class="skills-grid">
+
+          <div class="skills-column">
+            <h3 class="skills-col-title matching">
+              <span class="col-icon">✅</span> Matching Skills
+              <span class="skills-count" id="matchingCount">0</span>
+            </h3>
+            <div class="skills-list" id="matchingSkillsList"></div>
+          </div>
+
+          <div class="skills-column">
+            <h3 class="skills-col-title missing">
+              <span class="col-icon">❌</span> Missing Skills
+              <span class="skills-count" id="missingCount">0</span>
+            </h3>
+            <div class="skills-list" id="missingSkillsList"></div>
+          </div>
+
+          <div class="skills-column">
+            <h3 class="skills-col-title partial">
+              <span class="col-icon">⚡</span> Needs Strengthening
+              <span class="skills-count" id="partialCount">0</span>
+            </h3>
+            <div class="skills-list" id="partialSkillsList"></div>
+          </div>
+
+          <div class="skills-column">
+            <h3 class="skills-col-title extra">
+              <span class="col-icon">🌟</span> Bonus Skills
+              <span class="skills-count" id="extraCount">0</span>
+            </h3>
+            <div class="skills-list" id="extraSkillsList"></div>
+          </div>
+
+        </div>
+
+        <!-- Strengths & Weaknesses -->
+        <div class="sw-grid">
+          <div class="sw-card strengths-card">
+            <h4 class="sw-title">💪 Top Strengths</h4>
+            <ul class="sw-list" id="strengthsList"></ul>
+          </div>
+          <div class="sw-card weaknesses-card">
+            <h4 class="sw-title">🎯 Key Gaps</h4>
+            <ul class="sw-list" id="weaknessesList"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Profile -->
+      <div class="tab-content glass-card" id="tab-content-profile" style="display:none">
+        <div class="profile-grid">
+          <div class="profile-section">
+            <h3 class="profile-section-title">👤 Candidate Info</h3>
+            <div class="profile-info-grid" id="candidateInfo"></div>
+          </div>
+          <div class="profile-section">
+            <h3 class="profile-section-title">🎓 Education</h3>
+            <div class="profile-cards" id="educationCards"></div>
+          </div>
+          <div class="profile-section full-width">
+            <h3 class="profile-section-title">💼 Experience</h3>
+            <div class="profile-cards" id="experienceCards"></div>
+          </div>
+          <div class="profile-section full-width">
+            <h3 class="profile-section-title">🚀 Projects</h3>
+            <div class="profile-cards" id="projectCards"></div>
+          </div>
+          <div class="profile-section">
+            <h3 class="profile-section-title">🏆 Certifications</h3>
+            <div class="certs-list" id="certsList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: ATS Keywords -->
+      <div class="tab-content glass-card" id="tab-content-ats" style="display:none">
+        <div class="ats-header">
+          <h3 class="ats-title">ATS Keyword Analysis</h3>
+          <p class="ats-subtitle">These are keywords from the job description that ATS systems scan for.</p>
+        </div>
+        <div class="ats-grid">
+          <div class="ats-section">
+            <h4 class="ats-section-title found">✅ Keywords Found in Resume</h4>
+            <div class="keywords-cloud" id="atsFoundCloud"></div>
+          </div>
+          <div class="ats-section">
+            <h4 class="ats-section-title missing">❌ Keywords Missing from Resume</h4>
+            <div class="keywords-cloud" id="atsMissingCloud"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: AI Feedback -->
+      <div class="tab-content glass-card" id="tab-content-feedback" style="display:none">
+        <div class="feedback-header">
+          <div class="feedback-ai-badge">
+            <span>⚡</span> AI Career Coach
+          </div>
+          <h3 class="feedback-title">Personalized Feedback & Action Plan</h3>
+        </div>
+        <div class="feedback-content" id="feedbackContent"></div>
+      </div>
+
+      <!-- New Analysis Button -->
+      <div class="new-analysis-wrap">
+        <button class="new-analysis-btn" id="newAnalysisBtn">
+          ← Analyze Another Resume
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ── ERROR STATE ── -->
+    <section class="error-panel glass-card" id="errorPanel" style="display:none">
+      <div class="error-inner">
+        <div class="error-icon">⚠️</div>
+        <h3 class="error-title">Analysis Failed</h3>
+        <p class="error-message" id="errorMessage">Something went wrong. Please try again.</p>
+        <button class="retry-btn" id="retryBtn">Try Again</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ░░░ FOOTER ░░░ -->
+  <footer class="footer">
+    <p>Built with <span class="heart">♥</span> using LangGraph · Gemini AI · Flask · Python</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

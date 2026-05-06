@@ -1,0 +1,12 @@
+flask
+flask-cors
+python-dotenv
+google-generativeai
+langchain
+langchain-google-genai
+langgraph
+pdfplumber
+PyPDF2
+python-docx
+Werkzeug
+gunicorn
